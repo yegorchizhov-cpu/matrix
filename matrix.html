@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Эффект Матрицы</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: black;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="matrix"></canvas>
+    <script>
+        // Получаем canvas и его контекст
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        // Устанавливаем размер canvas равным размеру окна
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Символы для использования (можно добавить любые)
+        const characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ123456789@#$%^&*()*&^%+-/~{[|`]}';
+        
+        // Размер шрифта
+        const fontSize = 14;
+        
+        // Вычисляем количество столбцов
+        const columns = Math.floor(canvas.width / fontSize);
+        
+        // Массив для хранения положения Y каждого символа в столбцах
+        const drops = [];
+        
+        // Инициализация всех столбцов
+        for (let i = 0; i < columns; i++) {
+            // Начальное положение - случайное значение вне экрана сверху
+            drops[i] = Math.random() * -canvas.height;
+        }
+
+        // Основная функция отрисовки
+        function draw() {
+            // Затемнение предыдущего кадра (создает эффект исчезающего следа)
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Установка шрифта
+            ctx.font = fontSize + 'px monospace';
+            
+            // Рисуем символы
+            for (let i = 0; i < drops.length; i++) {
+                // Выбираем случайный символ
+                const text = characters.charAt(Math.floor(Math.random() * characters.length));
+                
+                // Первый символ в столбце (голова) - белый
+                if (drops[i] * fontSize > 0 && drops[i] * fontSize < canvas.height && Math.random() > 0.975) {
+                    ctx.fillStyle = '#fff'; // белый цвет для головы
+                } else {
+                    // Градация зеленого для остальных символов
+                    const green = Math.floor(Math.random() * 150) + 50;
+                    ctx.fillStyle = `rgba(0, ${green}, 0, 0.8)`;
+                }
+                
+                // Отрисовка символа
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                
+                // Обновляем положение
+                drops[i]++;
+                
+                // Сброс столбца, когда он достигает нижней части экрана
+                // Также случайно сбрасываем некоторые столбцы раньше для естественности
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+            }
+        }
+
+        // Обработка изменения размера окна
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            // Пересчитываем количество столбцов
+            const newColumns = Math.floor(canvas.width / fontSize);
+            
+            // Если столбцов стало больше, добавляем новые
+            while (drops.length < newColumns) {
+                drops.push(Math.random() * -canvas.height);
+            }
+            // Если столбцов стало меньше, удаляем лишние
+            drops.length = newColumns;
+        });
+
+        // Запускаем анимацию
+        setInterval(draw, 33); // примерно 30 кадров в секунду
+    </script>
+</body>
+</html>
